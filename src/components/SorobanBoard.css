@@ -1,0 +1,612 @@
+/* ============================================================
+   23-COLUMN JAPANESE SOROBAN — CRAFTED WOOD & TACTILE BEADS
+   ============================================================ */
+
+.soroban-scroll-shell {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 2px 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.soroban-frame {
+  --frame-outer-1: #5a341b;
+  --frame-outer-2: #3a1f0e;
+  --frame-border: #261308;
+  --frame-highlight: rgba(255, 214, 165, 0.24);
+  --well-bg-top: #1a110b;
+  --well-bg-bottom: #23170f;
+  --beam-top: #f2dfc0;
+  --beam-mid: #dec092;
+  --beam-bot: #b38c56;
+  --rod-light: #e5c68f;
+  --rod-dark: #8c6838;
+  --bead-top: #d9914b;
+  --bead-ridge: #f3bd78;
+  --bead-bot: #7d4017;
+  --bead-active-glow: rgba(245, 180, 90, 0.22);
+  --dot-color: #2b170b;
+  --unit-accent: #dc2626;
+
+  position: relative;
+  width: 100%;
+  min-width: 620px;
+  border-radius: 16px;
+  padding: 14px 16px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    linear-gradient(180deg, var(--frame-outer-1) 0%, var(--frame-outer-2) 100%);
+  border: 2px solid var(--frame-border);
+  box-shadow:
+    inset 0 2px 1px var(--frame-highlight),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.45),
+    0 18px 36px rgba(20, 12, 6, 0.34),
+    0 4px 10px rgba(20, 12, 6, 0.22);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.soroban-frame.theme-hinoki {
+  --frame-outer-1: #c89d66;
+  --frame-outer-2: #9b6f3d;
+  --frame-border: #6d4a22;
+  --frame-highlight: rgba(255, 248, 232, 0.45);
+  --well-bg-top: #382516;
+  --well-bg-bottom: #47301d;
+  --beam-top: #fcf5e6;
+  --beam-mid: #ecd8b4;
+  --beam-bot: #c7a675;
+  --rod-light: #f0d7a7;
+  --rod-dark: #9c7947;
+  --bead-top: #b86728;
+  --bead-ridge: #df914d;
+  --bead-bot: #6c330f;
+  --dot-color: #2c1a0e;
+  --unit-accent: #dc2626;
+}
+
+.soroban-frame.theme-ebony {
+  --frame-outer-1: #2b2d34;
+  --frame-outer-2: #17191e;
+  --frame-border: #0a0b0e;
+  --frame-highlight: rgba(255, 255, 255, 0.14);
+  --well-bg-top: #0f1116;
+  --well-bg-bottom: #151820;
+  --beam-top: #d8c8aa;
+  --beam-mid: #bfa982;
+  --beam-bot: #8a7552;
+  --rod-light: #c8b48a;
+  --rod-dark: #6b5d40;
+  --bead-top: #c9863c;
+  --bead-ridge: #efb668;
+  --bead-bot: #6e3d12;
+  --dot-color: #16181e;
+  --unit-accent: #f59e0b;
+}
+
+/* Default High-Contrast Theme: Dark Matte Frame + Crisp White Flat-Round Beads */
+.soroban-frame.theme-ivory-dark {
+  --frame-outer-1: #232730;
+  --frame-outer-2: #111419;
+  --frame-border: #050608;
+  --frame-highlight: rgba(255, 255, 255, 0.14);
+  --well-bg-top: #090b0f;
+  --well-bg-bottom: #11151d;
+  --beam-top: #4b5563;
+  --beam-mid: #333b48;
+  --beam-bot: #1f2530;
+  --rod-light: #6b7688;
+  --rod-dark: #2c333f;
+  --bead-active-glow: rgba(255, 255, 255, 0.34);
+  --dot-color: #f8fafc;
+  --unit-accent: #ef4444;
+}
+
+.soroban-frame.theme-ivory-dark .soroban-digit-cell {
+  color: rgba(226, 232, 240, 0.52);
+}
+
+.soroban-frame.theme-ivory-dark .soroban-digit-cell.non-zero {
+  color: #ffffff;
+}
+
+.soroban-frame.theme-ivory-dark .soroban-col-num {
+  color: rgba(203, 213, 225, 0.42);
+}
+
+.soroban-frame.theme-ivory-dark .soroban-col-num.has-dot {
+  color: rgba(241, 245, 249, 0.85);
+}
+
+.soroban-frame.theme-ivory-dark .soroban-col-num.is-unit {
+  color: #f87171;
+}
+
+.soroban-inner {
+  position: relative;
+  border-radius: 9px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--well-bg-top) 0%, var(--well-bg-bottom) 100%);
+  box-shadow:
+    inset 0 6px 14px rgba(0, 0, 0, 0.7),
+    inset 0 -5px 12px rgba(0, 0, 0, 0.6),
+    inset 5px 0 10px rgba(0, 0, 0, 0.45),
+    inset -5px 0 10px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(0, 0, 0, 0.65);
+}
+
+/* Optional digit readout bar inside top frame */
+.soroban-digit-bar {
+  display: grid;
+  grid-template-columns: repeat(23, minmax(0, 1fr));
+  gap: 0;
+  margin-bottom: 6px;
+  padding: 0 4px;
+}
+
+.soroban-digit-cell {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: clamp(10px, 1.15vw, 14px);
+  font-weight: 700;
+  color: rgba(255, 241, 222, 0.72);
+  padding: 2px 0;
+  border-radius: 4px;
+  line-height: 1.2;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.soroban-digit-cell.non-zero {
+  color: #fde68a;
+}
+
+.soroban-digit-cell.is-unit {
+  color: #ffffff;
+  background: rgba(220, 38, 38, 0.55);
+  box-shadow: 0 0 0 1px rgba(254, 202, 202, 0.4);
+}
+
+.soroban-digit-cell.is-highlighted {
+  color: #fef08a;
+  background: rgba(245, 158, 11, 0.35);
+}
+
+/* Main 23-column grid */
+.soroban-grid {
+  display: grid;
+  grid-template-columns: repeat(23, minmax(0, 1fr));
+  position: relative;
+  padding: 0 4px;
+  touch-action: pan-x;
+}
+
+/* Continuous reckoning beam layered behind beam dots */
+.soroban-beam-backdrop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--heaven-h);
+  height: var(--beam-h);
+  background: linear-gradient(
+    180deg,
+    var(--beam-top) 0%,
+    var(--beam-mid) 52%,
+    var(--beam-bot) 100%
+  );
+  box-shadow:
+    0 3px 6px rgba(0, 0, 0, 0.6),
+    0 -2px 4px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.soroban-inner {
+  --bead-h: clamp(24px, 3.15vw, 40px);
+  --heaven-h: calc(var(--bead-h) * 2.08);
+  --beam-h: clamp(14px, 1.55vw, 20px);
+  --earth-h: calc(var(--bead-h) * 5.15);
+}
+
+.soroban-frame.compact .soroban-inner {
+  --bead-h: clamp(20px, 2.5vw, 32px);
+  --beam-h: clamp(12px, 1.3vw, 17px);
+}
+
+/* Single Soroban Rod Column */
+.soroban-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: calc(var(--heaven-h) + var(--beam-h) + var(--earth-h));
+}
+
+.soroban-col.is-unit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(220, 38, 38, 0.08) 0%,
+    rgba(220, 38, 38, 0.14) 50%,
+    rgba(220, 38, 38, 0.08) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.soroban-col.is-highlighted::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(250, 204, 21, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.4);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Vertical Bamboo/Brass Rod */
+.soroban-rod {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: clamp(3px, 0.35vw, 5px);
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    var(--rod-dark) 0%,
+    var(--rod-light) 45%,
+    var(--rod-dark) 100%
+  );
+  box-shadow: 1px 0 3px rgba(0, 0, 0, 0.55);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Heaven Deck (Top) */
+.soroban-heaven {
+  position: relative;
+  width: 100%;
+  height: var(--heaven-h);
+  z-index: 2;
+  touch-action: none;
+}
+
+/* Beam Segment (Interactive unit-point selector) */
+.soroban-beam-cell {
+  position: relative;
+  width: 100%;
+  height: var(--beam-h);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.soroban-beam-cell:hover .beam-dot-ghost {
+  opacity: 0.45;
+}
+
+.beam-dot {
+  width: clamp(6px, 0.65vw, 9px);
+  height: clamp(6px, 0.65vw, 9px);
+  border-radius: 50%;
+  background: var(--dot-color);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.beam-dot-ghost {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dot-color);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.beam-dot.is-unit-dot {
+  width: clamp(8px, 0.85vw, 11px);
+  height: clamp(8px, 0.85vw, 11px);
+  background: var(--unit-accent);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.85),
+    0 0 8px rgba(220, 38, 38, 0.85);
+  transform: scale(1.1);
+}
+
+/* Earth Deck (Bottom) */
+.soroban-earth {
+  position: relative;
+  width: 100%;
+  height: var(--earth-h);
+  z-index: 2;
+  touch-action: none;
+}
+
+/* Tactile Biconical Soroban Bead */
+.soroban-bead {
+  position: absolute;
+  left: 5%;
+  width: 90%;
+  height: var(--bead-h);
+  top: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 3;
+  will-change: transform;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.soroban-bead:hover {
+  filter: brightness(1.09);
+}
+
+.soroban-bead:active {
+  filter: brightness(1.16);
+}
+
+.soroban-bead:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.soroban-bead-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.58));
+}
+
+.soroban-bead.is-active .soroban-bead-svg {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65))
+    drop-shadow(0 0 5px var(--bead-active-glow));
+}
+
+/* Column index footer inside bottom frame */
+.soroban-col-footer {
+  display: grid;
+  grid-template-columns: repeat(23, minmax(0, 1fr));
+  margin-top: 5px;
+  padding: 0 4px;
+}
+
+.soroban-col-num {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: clamp(8.5px, 0.78vw, 11px);
+  color: rgba(255, 236, 209, 0.45);
+  line-height: 1.2;
+}
+
+.soroban-col-num.has-dot {
+  color: rgba(255, 236, 209, 0.78);
+  font-weight: 700;
+}
+
+.soroban-col-num.is-unit {
+  color: #fca5a5;
+  font-weight: 700;
+}
+
+/* ============================================================
+   SOROBAN TAB LAYOUT & LANDSCAPE MOBILE OPTIMIZATION
+   ============================================================ */
+
+.soroban-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.soroban-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+}
+
+.soroban-readout-block {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.soroban-readout-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.soroban-readout-value {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  word-break: break-all;
+  line-height: 1.15;
+}
+
+.soroban-readout-hidden {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--text-muted);
+  letter-spacing: 0.12em;
+  padding: 4px 10px;
+  background: var(--bg-surface-2);
+  border-radius: 8px;
+}
+
+.soroban-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.soroban-load-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.soroban-load-input {
+  width: 170px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.soroban-load-input:focus {
+  border-color: var(--accent);
+}
+
+.soroban-hint-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .soroban-hint-banner {
+    display: flex;
+  }
+}
+
+.soroban-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.soroban-tip-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.soroban-tip-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.soroban-tip-desc {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Fullscreen mode for PC & Landscape Mobile */
+.soroban-fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg-app);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  overflow: auto;
+}
+
+.soroban-fullscreen-overlay .soroban-frame {
+  min-width: 580px;
+}
+
+/* Mobile landscape tight viewport tuning: fit all 23 columns & full bead height cleanly */
+@media (max-height: 520px) and (orientation: landscape) {
+  .soroban-tab {
+    gap: 6px;
+  }
+
+  .soroban-top-bar {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .soroban-readout-label {
+    display: none;
+  }
+
+  .soroban-readout-value {
+    font-size: 18px;
+  }
+
+  .soroban-load-form {
+    display: none;
+  }
+
+  .soroban-scroll-shell {
+    padding: 2px 0 4px;
+  }
+
+  .soroban-frame {
+    min-width: 560px;
+    padding: 6px 8px;
+    border-radius: 10px;
+  }
+
+  .soroban-digit-bar {
+    margin-bottom: 3px;
+  }
+
+  .soroban-inner {
+    --bead-h: clamp(16px, 5.2vh, 24px);
+    --beam-h: 10px;
+  }
+
+  .soroban-col-footer {
+    margin-top: 3px;
+  }
+
+  .soroban-tips-grid {
+    display: none;
+  }
+}

@@ -1,0 +1,530 @@
+.bit-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bit-toolbar {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bit-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preset-chip {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 7px;
+  transition: all 0.14s ease;
+}
+
+.preset-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Interactive Byte & Bit Matrix — Compact Single-Row Layout (up to 64-bit / 8 Bytes) */
+.bit-matrix-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bit-matrix-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ieee-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.legend-dot.sign {
+  background: #e11d48;
+}
+
+.legend-dot.exp {
+  background: #d97706;
+}
+
+.legend-dot.mantissa {
+  background: #059669;
+}
+
+.bytes-scroll-shell {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bytes-grid {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.bytes-grid.width-8 {
+  grid-template-columns: 1fr;
+  max-width: 260px;
+}
+
+.bytes-grid.width-16 {
+  grid-template-columns: repeat(2, minmax(175px, 1fr));
+  max-width: 520px;
+}
+
+.bytes-grid.width-32 {
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  max-width: 1040px;
+}
+
+.bytes-grid.width-64 {
+  grid-template-columns: repeat(8, minmax(134px, 1fr));
+  gap: 5px;
+}
+
+.byte-block {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+  border-radius: 9px;
+  padding: 7px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bytes-grid.width-64 .byte-block {
+  padding: 6px 4px 5px;
+  border-radius: 8px;
+}
+
+.byte-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.byte-label {
+  font-weight: 700;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.byte-hex-badge {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--accent);
+}
+
+.byte-quick-btns {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.byte-mini-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 4px;
+  line-height: 1.3;
+}
+
+.byte-mini-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.nibbles-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.bytes-grid.width-64 .nibbles-row {
+  gap: 3px;
+}
+
+.nibble-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nibble-bits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.bytes-grid.width-64 .nibble-bits {
+  gap: 1.5px;
+}
+
+.nibble-hex-foot {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.1;
+}
+
+.bit-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 0 3px;
+  border-radius: 5px;
+  border: 1.25px solid var(--border-subtle);
+  background: var(--bg-surface);
+  transition: all 0.1s ease;
+  user-select: none;
+  min-width: 0;
+}
+
+.bytes-grid.width-64 .bit-cell {
+  padding: 4px 0 2px;
+  border-radius: 4px;
+  border-width: 1px;
+}
+
+.bit-cell:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.bit-cell:active {
+  transform: scale(0.95);
+}
+
+.bit-cell.is-one {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* IEEE-754 color-coded bits */
+.bit-cell.ieee-sign {
+  border-color: rgba(225, 29, 72, 0.55);
+}
+.bit-cell.ieee-sign.is-one {
+  background: #e11d48;
+  color: #ffffff;
+  box-shadow: 0 1px 6px rgba(225, 29, 72, 0.35);
+}
+
+.bit-cell.ieee-exp {
+  border-color: rgba(217, 119, 6, 0.5);
+}
+.bit-cell.ieee-exp.is-one {
+  background: #d97706;
+  color: #ffffff;
+  box-shadow: 0 1px 6px rgba(217, 119, 6, 0.32);
+}
+
+.bit-cell.ieee-mantissa {
+  border-color: rgba(5, 150, 105, 0.45);
+}
+.bit-cell.ieee-mantissa.is-one {
+  background: #059669;
+  color: #ffffff;
+  box-shadow: 0 1px 6px rgba(5, 150, 105, 0.32);
+}
+
+.bit-val {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.bytes-grid.width-64 .bit-val {
+  font-size: 12.5px;
+}
+
+.bit-idx {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  opacity: 0.65;
+  margin-top: 2px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.bytes-grid.width-64 .bit-idx {
+  font-size: 7.5px;
+}
+
+/* Swap & Bitwise Operations Bar */
+.ops-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ops-group-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ops-group-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  min-width: 118px;
+}
+
+.swap-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: all 0.14s ease;
+}
+
+.swap-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.swap-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.swap-btn.highlight {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+
+/* Base Conversions & Endianness Comparison Grid */
+.inspector-bottom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+}
+
+@media (max-width: 980px) {
+  .inspector-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bases-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.base-field {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .base-field {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+.base-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.base-input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-2);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.14s ease;
+}
+
+.base-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.base-input.invalid {
+  border-color: var(--danger);
+}
+
+.ieee-summary-box {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.ieee-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.ieee-pill {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.ieee-pill.sign {
+  background: rgba(225, 29, 72, 0.14);
+  color: #e11d48;
+}
+
+.ieee-pill.exp {
+  background: rgba(217, 119, 6, 0.16);
+  color: #d97706;
+}
+
+.ieee-pill.mantissa {
+  background: rgba(5, 150, 105, 0.15);
+  color: #059669;
+}
+
+/* Endianness / Swap Comparison Table */
+.endian-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.endian-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.endian-table th {
+  text-align: left;
+  padding: 7px 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.endian-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.endian-table tr:last-child td {
+  border-bottom: none;
+}
+
+.mem-bytes-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mem-byte-chip {
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+}
+
+.mem-byte-addr {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+.mem-byte-val {
+  font-weight: 700;
+  color: var(--text-primary);
+}

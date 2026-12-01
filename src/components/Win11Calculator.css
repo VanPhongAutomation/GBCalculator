@@ -1,0 +1,517 @@
+/* ============================================================
+   WINDOWS 11 CALCULATOR — AUTHENTIC FLUENT DESIGN SYSTEM
+   ============================================================ */
+
+.win11-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.win11-window {
+  --w11-bg: #f3f3f3;
+  --w11-panel: #f3f3f3;
+  --w11-border: rgba(0, 0, 0, 0.12);
+  --w11-text: #1a1a1a;
+  --w11-text-muted: #5c5c5c;
+  --w11-btn-num: #ffffff;
+  --w11-btn-num-hover: #fcfcfc;
+  --w11-btn-num-active: #f4f4f4;
+  --w11-btn-fn: #f9f9f9;
+  --w11-btn-fn-hover: #f2f2f2;
+  --w11-btn-fn-active: #eaeaea;
+  --w11-btn-border: rgba(0, 0, 0, 0.08);
+  --w11-accent: #005fb8;
+  --w11-accent-hover: #196ebf;
+  --w11-accent-active: #317cc7;
+  --w11-accent-text: #ffffff;
+  --w11-hover-subtle: rgba(0, 0, 0, 0.05);
+  --w11-flyout-bg: #f9f9f9;
+
+  width: 100%;
+  max-width: 920px;
+  min-height: 600px;
+  background: var(--w11-bg);
+  color: var(--w11-text);
+  border: 1px solid var(--w11-border);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 295px;
+  overflow: hidden;
+  font-family: 'Segoe UI Variable', 'Segoe UI', var(--font-sans);
+  position: relative;
+}
+
+[data-theme='dark'] .win11-window {
+  --w11-bg: #202020;
+  --w11-panel: #202020;
+  --w11-border: rgba(255, 255, 255, 0.09);
+  --w11-text: #ffffff;
+  --w11-text-muted: #a6a6a6;
+  --w11-btn-num: #3b3b3b;
+  --w11-btn-num-hover: #343434;
+  --w11-btn-num-active: #2e2e2e;
+  --w11-btn-fn: #323232;
+  --w11-btn-fn-hover: #3b3b3b;
+  --w11-btn-fn-active: #2b2b2b;
+  --w11-btn-border: rgba(255, 255, 255, 0.06);
+  --w11-accent: #4cc2ff;
+  --w11-accent-hover: #47b1e8;
+  --w11-accent-active: #42a1d2;
+  --w11-accent-text: #000000;
+  --w11-hover-subtle: rgba(255, 255, 255, 0.06);
+  --w11-flyout-bg: #2c2c2c;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+@media (max-width: 780px) {
+  .win11-window {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+  }
+
+  .win11-side {
+    display: none !important;
+  }
+}
+
+.win11-main {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 12px;
+  min-width: 0;
+  position: relative;
+}
+
+/* Title & Mode Bar */
+.win11-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.win11-mode-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.win11-icon-btn {
+  width: 36px;
+  height: 34px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--w11-text);
+  display: grid;
+  place-items: center;
+  transition: background 0.12s ease;
+}
+
+.win11-icon-btn:hover {
+  background: var(--w11-hover-subtle);
+}
+
+.win11-mode-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.win11-mode-pills {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--w11-hover-subtle);
+  padding: 3px;
+  border-radius: 7px;
+}
+
+.win11-mode-pill {
+  border: none;
+  background: transparent;
+  color: var(--w11-text-muted);
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.win11-mode-pill.active {
+  background: var(--w11-btn-num);
+  color: var(--w11-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* Display Area */
+.win11-display {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  min-height: 112px;
+  padding: 8px 10px 10px;
+  user-select: text;
+}
+
+.win11-expr {
+  font-size: 14px;
+  color: var(--w11-text-muted);
+  min-height: 22px;
+  text-align: right;
+  word-break: break-all;
+}
+
+.win11-value {
+  font-size: 46px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-align: right;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.win11-value.size-md {
+  font-size: 34px;
+}
+
+.win11-value.size-sm {
+  font-size: 24px;
+}
+
+/* Angle & F-E Strip (Scientific) */
+.win11-sci-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px 4px;
+}
+
+.win11-flat-btn {
+  border: none;
+  background: transparent;
+  color: var(--w11-text);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 5px;
+  position: relative;
+  transition: background 0.12s ease;
+}
+
+.win11-flat-btn:hover:not(:disabled) {
+  background: var(--w11-hover-subtle);
+}
+
+.win11-flat-btn:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.win11-flat-btn.toggled::after {
+  content: '';
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: 2px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--w11-accent);
+}
+
+/* Memory Bar */
+.win11-mem-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+/* Scientific Dropdown Strip (Trigonometry / Function) */
+.win11-dropdown-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  position: relative;
+}
+
+.win11-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: var(--w11-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.win11-dropdown-trigger:hover {
+  background: var(--w11-hover-subtle);
+}
+
+.win11-popover {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  z-index: 25;
+  background: var(--w11-flyout-bg);
+  border: 1px solid var(--w11-border);
+  border-radius: 8px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  display: grid;
+  grid-template-columns: repeat(4, 62px);
+  gap: 4px;
+}
+
+.win11-popover.fn-pop {
+  grid-template-columns: repeat(3, 72px);
+  left: 118px;
+}
+
+/* Keypads */
+.win11-keypad {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+
+.win11-keypad.standard {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(6, minmax(52px, 1fr));
+}
+
+.win11-keypad.scientific {
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(7, minmax(43px, 1fr));
+}
+
+.w11-btn {
+  border-radius: 5px;
+  border: 1px solid var(--w11-btn-border);
+  background: var(--w11-btn-fn);
+  color: var(--w11-text);
+  font-size: 15px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background 0.08s ease;
+  user-select: none;
+}
+
+.w11-btn:hover {
+  background: var(--w11-btn-fn-hover);
+}
+
+.w11-btn:active {
+  background: var(--w11-btn-fn-active);
+}
+
+.w11-btn.num {
+  background: var(--w11-btn-num);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.w11-btn.num:hover {
+  background: var(--w11-btn-num-hover);
+}
+
+.w11-btn.num:active {
+  background: var(--w11-btn-num-active);
+}
+
+.w11-btn.op {
+  font-size: 20px;
+}
+
+.w11-btn.eq {
+  background: var(--w11-accent);
+  color: var(--w11-accent-text);
+  border-color: transparent;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.w11-btn.eq:hover {
+  background: var(--w11-accent-hover);
+}
+
+.w11-btn.eq:active {
+  background: var(--w11-accent-active);
+}
+
+.w11-btn.toggled {
+  background: var(--w11-accent);
+  color: var(--w11-accent-text);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.w11-paren-badge {
+  position: absolute;
+  bottom: 3px;
+  right: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--w11-accent);
+}
+
+/* Right Side Panel (History & Memory) */
+.win11-side {
+  border-left: 1px solid var(--w11-border);
+  background: var(--w11-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.win11-side-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px 6px;
+}
+
+.win11-side-tab {
+  border: none;
+  background: transparent;
+  color: var(--w11-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 0 8px;
+  position: relative;
+}
+
+.win11-side-tab.active {
+  color: var(--w11-text);
+}
+
+.win11-side-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--w11-accent);
+}
+
+.win11-side-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.win11-side-empty {
+  padding: 14px 8px;
+  font-size: 13px;
+  color: var(--w11-text-muted);
+}
+
+.win11-hist-item {
+  width: 100%;
+  text-align: right;
+  border: none;
+  background: transparent;
+  color: var(--w11-text);
+  padding: 10px 10px;
+  border-radius: 6px;
+  transition: background 0.12s ease;
+}
+
+.win11-hist-item:hover {
+  background: var(--w11-hover-subtle);
+}
+
+.win11-hist-expr {
+  font-size: 12.5px;
+  color: var(--w11-text-muted);
+  word-break: break-all;
+}
+
+.win11-hist-res {
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.win11-mem-item {
+  text-align: right;
+  padding: 10px 10px;
+  border-radius: 6px;
+  transition: background 0.12s ease;
+}
+
+.win11-mem-item:hover {
+  background: var(--w11-hover-subtle);
+}
+
+.win11-mem-val {
+  font-size: 21px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.win11-mem-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.win11-mem-mini {
+  border: 1px solid var(--w11-btn-border);
+  background: var(--w11-btn-fn);
+  color: var(--w11-text);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.win11-mem-mini:hover {
+  background: var(--w11-btn-num);
+}
+
+.win11-side-footer {
+  padding: 8px 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Mobile History/Memory Modal Sheet */
+.win11-mobile-sheet {
+  position: absolute;
+  inset: 52px 0 0 0;
+  background: var(--w11-bg);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--w11-border);
+}
+
+.win11-mobile-only {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .win11-mobile-only {
+    display: inline-grid;
+  }
+}
