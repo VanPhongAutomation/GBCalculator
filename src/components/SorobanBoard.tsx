@@ -20,6 +20,8 @@ interface SorobanBoardProps {
   soundEnabled?: boolean;
   showDigits?: boolean;
   compact?: boolean;
+  fullBleed?: boolean;
+  rotated90?: boolean;
   highlightCols?: number[];
   readOnly?: boolean;
 }
@@ -30,6 +32,7 @@ interface DragTracker {
   colIdx: number;
   kind: 'heaven' | 'earth';
   beadIdx: number;
+  startX: number;
   startY: number;
   swiped: boolean;
 }
@@ -43,6 +46,8 @@ export const SorobanBoard: React.FC<SorobanBoardProps> = ({
   soundEnabled = true,
   showDigits = true,
   compact = false,
+  fullBleed = false,
+  rotated90 = false,
   highlightCols = [],
   readOnly = false,
 }) => {
@@ -118,6 +123,7 @@ export const SorobanBoard: React.FC<SorobanBoardProps> = ({
       colIdx,
       kind,
       beadIdx,
+      startX: e.clientX,
       startY: e.clientY,
       swiped: false,
     };
@@ -132,16 +138,20 @@ export const SorobanBoard: React.FC<SorobanBoardProps> = ({
     const tracker = dragRef.current;
     if (!tracker || tracker.swiped) return;
 
-    const deltaY = e.clientY - tracker.startY;
-    if (Math.abs(deltaY) < 9) return;
+    // When container is CSS-rotated 90deg clockwise (portrait phone forced landscape),
+    // board visual "down" corresponds to screen LEFT (-deltaX)
+    const deltaAlongRod = rotated90
+      ? -(e.clientX - tracker.startX)
+      : e.clientY - tracker.startY;
+    if (Math.abs(deltaAlongRod) < 9) return;
 
     tracker.swiped = true;
     if (tracker.kind === 'heaven') {
-      // Swipe down -> active (5), swipe up -> inactive (0)
-      toggleHeaven(tracker.colIdx, deltaY > 0);
+      // Swipe down toward beam -> active (5), swipe up -> inactive (0)
+      toggleHeaven(tracker.colIdx, deltaAlongRod > 0);
     } else {
-      // Swipe up -> activate up to bead, swipe down -> deactivate from bead
-      interactEarth(tracker.colIdx, tracker.beadIdx, deltaY < 0 ? 'up' : 'down');
+      // Swipe up toward beam -> activate, swipe down -> deactivate
+      interactEarth(tracker.colIdx, tracker.beadIdx, deltaAlongRod < 0 ? 'up' : 'down');
     }
   };
 
@@ -288,9 +298,11 @@ export const SorobanBoard: React.FC<SorobanBoardProps> = ({
   };
 
   return (
-    <div className="soroban-scroll-shell">
+    <div className={`soroban-scroll-shell${fullBleed ? ' is-fullbleed' : ''}`}>
       <div
-        className={`soroban-frame theme-${woodTheme}${compact ? ' compact' : ''}`}
+        className={`soroban-frame theme-${woodTheme}${compact ? ' compact' : ''}${
+          fullBleed ? ' is-fullbleed' : ''
+        }`}
         role="region"
         aria-label={
           lang === 'vi'
