@@ -173,13 +173,13 @@ button {
 .nav-tab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
+  gap: 6px;
+  padding: 7px 11px;
   border-radius: 9px;
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   transition: all 0.16s ease;
@@ -335,6 +335,12 @@ button {
   }
 }
 
+@media (max-width: 1240px) {
+  .brand-sub {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
   .app-header {
     padding: 8px 12px;
@@ -342,9 +348,5 @@ button {
 
   .app-main {
     padding: 12px 10px 24px;
-  }
-
-  .brand-sub {
-    display: none;
   }
 }

@@ -6,14 +6,18 @@ import {
   Sun,
   Moon,
   Grid2x2,
+  ArrowLeftRight,
+  QrCode,
 } from 'lucide-react';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { SorobanTab } from './components/SorobanTab';
 import { PracticeTab } from './components/PracticeTab';
 import { Win11CalculatorTab } from './components/Win11CalculatorTab';
 import { BitInspectorTab } from './components/BitInspectorTab';
+import { ConverterTab } from './components/ConverterTab';
+import { QrGeneratorTab } from './components/QrGeneratorTab';
 
-type AppTab = 'soroban' | 'practice' | 'calculator' | 'bits';
+type AppTab = 'soroban' | 'practice' | 'calculator' | 'bits' | 'converter' | 'qr';
 
 const AppContent: React.FC = () => {
   const { lang, setLang } = useI18n();
@@ -57,6 +61,16 @@ const AppContent: React.FC = () => {
       id: 'bits',
       label: 'Bit Inspector',
       icon: <Binary size={16} />,
+    },
+    {
+      id: 'converter',
+      label: lang === 'vi' ? 'Converter' : 'Converter',
+      icon: <ArrowLeftRight size={16} />,
+    },
+    {
+      id: 'qr',
+      label: 'QR Code',
+      icon: <QrCode size={16} />,
     },
   ];
 
@@ -159,6 +173,8 @@ const AppContent: React.FC = () => {
         {activeTab === 'practice' && <PracticeTab />}
         {activeTab === 'calculator' && <Win11CalculatorTab />}
         {activeTab === 'bits' && <BitInspectorTab />}
+        {activeTab === 'converter' && <ConverterTab />}
+        {activeTab === 'qr' && <QrGeneratorTab />}
       </main>
     </div>
   );
