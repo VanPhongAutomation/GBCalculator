@@ -4,12 +4,14 @@ import {
   Thermometer,
   Gauge,
   Banknote,
+  Droplets,
   RefreshCw,
   Copy,
   Check,
   Globe,
   WifiOff,
 } from 'lucide-react';
+import { DewpointPanel } from './DewpointPanel';
 import {
   CURRENCIES,
   DYNAMIC_CATEGORIES,
@@ -314,6 +316,18 @@ export const ConverterTab: React.FC = () => {
             <Banknote size={16} />
             <span>{vi ? 'Tiền tệ (VND ⇄ USD)' : 'Currency (VND ⇄ USD)'}</span>
           </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={section === 'dewpoint'}
+            className={`section-tab-btn${section === 'dewpoint' ? ' active' : ''}`}
+            onClick={() => handleSectionChange('dewpoint')}
+            data-testid="converter-dewpoint-tab"
+          >
+            <Droplets size={16} />
+            <span>{vi ? 'Điểm sương (Dewpoint)' : 'Dewpoint Calculator'}</span>
+          </button>
         </div>
 
         <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
@@ -325,13 +339,19 @@ export const ConverterTab: React.FC = () => {
               ? vi
                 ? 'Tốc độ · Lưu lượng · Tốc độ quay · Công suất · Gia tốc'
                 : 'Speed · Volumetric/Mass Flow · RPM/Hz · Power · Acceleration'
-              : vi
-                ? 'Quy đổi 16 ngoại tệ phổ biến · Cập nhật tỉ giá trực tiếp từ Internet'
-                : '16 popular currencies · On-demand live Internet exchange rates'}
+              : section === 'dewpoint'
+                ? vi
+                  ? 'Điểm sương · Áp suất hơi · Độ ẩm tuyệt đối · ppmv / ppmw · Bảng tra màu'
+                  : 'Dewpoint · Vapour Pressure · Absolute Humidity · ppmv / ppmw · Comfort Chart'
+                : vi
+                  ? 'Quy đổi 16 ngoại tệ phổ biến · Cập nhật tỉ giá trực tiếp từ Internet'
+                  : '16 popular currencies · On-demand live Internet exchange rates'}
         </span>
       </div>
 
-      {section !== 'currency' ? (
+      {section === 'dewpoint' ? (
+        <DewpointPanel />
+      ) : section !== 'currency' ? (
         <>
           {/* Category Selector Strip */}
           <div className="category-strip" role="tablist">

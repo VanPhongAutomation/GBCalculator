@@ -1,6 +1,6 @@
 // Static Units, Dynamic Units, and Live Internet Currency Converter Engine (VI / EN)
 
-export type ConverterSection = 'static' | 'dynamic' | 'currency';
+export type ConverterSection = 'static' | 'dynamic' | 'currency' | 'dewpoint';
 
 export interface UnitDef {
   id: string;

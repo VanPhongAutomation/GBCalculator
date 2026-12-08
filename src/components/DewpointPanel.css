@@ -1,0 +1,391 @@
+.dew-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Input + Hero Banner Grid */
+.dew-top-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .dew-top-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dew-inputs-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dew-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.dew-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.dew-input-group:focus-within {
+  border-color: var(--accent);
+}
+
+.dew-input-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dew-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dew-num-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  outline: none;
+}
+
+.dew-num-input:focus {
+  border-color: var(--accent);
+}
+
+.dew-unit-select {
+  padding: 8px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+
+.dew-unit-select:focus {
+  border-color: var(--accent);
+}
+
+.dew-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+/* Dew Point Hero Summary Card */
+.dew-hero-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.dew-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dew-hero-value {
+  font-family: var(--font-mono);
+  font-size: clamp(32px, 3.8vw, 46px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.dew-comfort-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.dew-comfort-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.dew-hero-sub {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 6-Parameter Output Metrics Grid */
+.dew-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.dew-metric-card {
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dew-metric-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dew-metric-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.dew-metric-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.dew-metric-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.dew-metric-val {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dew-metric-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* Color-Coded Dewpoint Reference Chart */
+.dew-chart-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dew-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dew-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dew-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+}
+
+.dew-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+}
+
+.dew-chart-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.dew-chart-table th {
+  padding: 8px 6px;
+  text-align: center;
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+}
+
+.dew-chart-table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 78px;
+}
+
+.dew-chart-table td {
+  padding: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  text-align: center;
+}
+
+.dew-chart-table tr:last-child td {
+  border-bottom: none;
+}
+
+.dew-chart-row-head {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  font-weight: 700;
+  padding: 7px 8px !important;
+  white-space: nowrap;
+}
+
+.dew-chart-cell-btn {
+  width: 100%;
+  height: 100%;
+  min-height: 33px;
+  border: none;
+  padding: 6px 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  transition: transform 0.1s ease, filter 0.12s ease;
+  display: block;
+}
+
+.dew-chart-cell-btn:hover {
+  filter: brightness(1.14);
+  outline: 2px solid var(--text-primary);
+  outline-offset: -2px;
+  position: relative;
+  z-index: 2;
+}
+
+.dew-chart-cell-btn.is-active-cell {
+  outline: 2.5px solid #ffffff;
+  box-shadow: inset 0 0 0 2px #000000;
+  position: relative;
+  z-index: 3;
+}
+
+/* Theory & Formulas Card */
+.dew-theory-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dew-theory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 16px;
+}
+
+@media (max-width: 860px) {
+  .dew-theory-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dew-theory-text {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dew-formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dew-formula-item {
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dew-formula-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.dew-formula-expr {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+  word-break: break-word;
+}
