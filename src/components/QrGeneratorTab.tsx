@@ -13,6 +13,7 @@ import {
   DEFAULT_QR_FIELDS,
   buildQrPayload,
   buildQrSvgString,
+  computeQrLayoutMetrics,
   generateQrMatrix,
   normalizeHexColor,
   renderQrToPngBlob,
@@ -33,6 +34,10 @@ export const QrGeneratorTab: React.FC = () => {
   const [contentType, setContentType] = useState<QrContentType>('link');
   const [fields, setFields] = useState<QrFieldsState>(DEFAULT_QR_FIELDS);
   const [showWifiPass, setShowWifiPass] = useState<boolean>(false);
+
+  // Title above QR code + option to include in exported image
+  const [qrTitle, setQrTitle] = useState<string>('');
+  const [includeTitleInExport, setIncludeTitleInExport] = useState<boolean>(true);
 
   // Style options (matching jellykit.site/tools/qr-generator/)
   const [ecc, setEcc] = useState<QrEccLevel>('M');
@@ -59,16 +64,27 @@ export const QrGeneratorTab: React.FC = () => {
       quietZone,
       pxPerModule,
       roundDots,
+      title: qrTitle,
+      includeTitle: includeTitleInExport,
     }),
-    [fgColor, bgColor, quietZone, pxPerModule, roundDots]
+    [fgColor, bgColor, quietZone, pxPerModule, roundDots, qrTitle, includeTitleInExport]
   );
+
+  const layoutMetrics = useMemo(() => {
+    if (!matrix) return null;
+    return computeQrLayoutMetrics(matrix.size, renderOptions);
+  }, [matrix, renderOptions]);
 
   const svgString = useMemo(() => {
     if (!matrix) return '';
     return buildQrSvgString(matrix, renderOptions);
   }, [matrix, renderOptions]);
 
-  const outputPixelSize = matrix ? (matrix.size + quietZone * 2) * pxPerModule : 0;
+  const outputPixelSizeLabel = layoutMetrics
+    ? layoutMetrics.pixelWidth === layoutMetrics.pixelHeight
+      ? `${layoutMetrics.pixelWidth}px`
+      : `${layoutMetrics.pixelWidth}×${layoutMetrics.pixelHeight}px`
+    : '0px';
 
   const triggerDownload = (blob: Blob, filename: string) => {
     const url = URL.createObjectURL(blob);
@@ -88,10 +104,13 @@ export const QrGeneratorTab: React.FC = () => {
   };
 
   const handleDownloadPng = async () => {
-    if (!matrix) return;
+    if (!matrix || !layoutMetrics) return;
     try {
       const blob = await renderQrToPngBlob(matrix, renderOptions);
-      triggerDownload(blob, `qr-${contentType}-${outputPixelSize}px.png`);
+      triggerDownload(
+        blob,
+        `qr-${contentType}-${layoutMetrics.pixelWidth}x${layoutMetrics.pixelHeight}.png`
+      );
     } catch {
       // ignore
     }
@@ -206,9 +225,71 @@ export const QrGeneratorTab: React.FC = () => {
 
       {/* Main 2-Column Workspace */}
       <div className="qr-workspace">
-        {/* Left: Live QR Preview + Payload Caption + Status Bar */}
+        {/* Left: Title Input + Live QR Preview + Payload Caption + Status Bar */}
         <div className="card qr-preview-stage">
           <div className="qr-canvas-holder">
+            {/* Title Input directly above the QR image */}
+            <div className="qr-title-bar">
+              <div className="qr-title-input-wrap">
+                <input
+                  type="text"
+                  className="qr-title-input"
+                  value={qrTitle}
+                  onChange={(e) => setQrTitle(e.target.value)}
+                  placeholder={
+                    vi
+                      ? 'Nhập tiêu đề phía trên QR (vd: CONNECT WIFI HERE)'
+                      : 'Enter QR title above image (e.g. CONNECT WIFI HERE)'
+                  }
+                  aria-label={vi ? 'Tiêu đề phía trên mã QR' : 'QR code title'}
+                  data-testid="qr-title-input"
+                />
+                {qrTitle && (
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    style={{ padding: '7px 10px', fontSize: 12 }}
+                    onClick={() => setQrTitle('')}
+                    title={vi ? 'Xóa tiêu đề' : 'Clear title'}
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              <div className="qr-title-options-row">
+                <label className="qr-checkbox-label" style={{ fontSize: 12.5 }}>
+                  <input
+                    type="checkbox"
+                    checked={includeTitleInExport}
+                    onChange={(e) => setIncludeTitleInExport(e.target.checked)}
+                    data-testid="qr-include-title"
+                  />
+                  <span>
+                    {vi
+                      ? 'Kèm Title khi xuất hình (SVG / PNG)'
+                      : 'Include title in exported image (SVG / PNG)'}
+                  </span>
+                </label>
+
+                <button
+                  type="button"
+                  className="preset-chip"
+                  onClick={() =>
+                    setQrTitle(
+                      contentType === 'wifi'
+                        ? 'CONNECT WIFI HERE'
+                        : contentType === 'vcard'
+                          ? 'SCAN TO SAVE CONTACT'
+                          : 'SCAN ME'
+                    )
+                  }
+                >
+                  {vi ? 'Mẫu tiêu đề' : 'Sample title'}
+                </button>
+              </div>
+            </div>
+
             {error || !matrix ? (
               <div className="qr-error-box">
                 {vi
@@ -733,7 +814,9 @@ export const QrGeneratorTab: React.FC = () => {
             <div className="qr-field">
               <label className="qr-label" htmlFor="qr-png-size">
                 <span>{vi ? 'Kích thước ảnh PNG' : 'PNG size'}</span>
-                <span className="mono">{outputPixelSize}px</span>
+                <span className="mono" data-testid="qr-png-dim">
+                  {outputPixelSizeLabel}
+                </span>
               </label>
               <input
                 id="qr-png-size"
