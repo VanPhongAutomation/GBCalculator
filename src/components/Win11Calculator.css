@@ -151,9 +151,115 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-end;
-  min-height: 112px;
-  padding: 8px 10px 10px;
+  min-height: 92px;
+  padding: 6px 10px 8px;
   user-select: text;
+}
+
+/* Quick Keyboard Expression Input Bar */
+.win11-quick-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.win11-quick-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 7px;
+  background: var(--w11-btn-num);
+  border: 1px solid var(--w11-btn-border);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.win11-quick-row:focus-within {
+  border-color: var(--w11-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--w11-accent) 22%, transparent);
+}
+
+.win11-quick-icon {
+  color: var(--w11-text-muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.win11-quick-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--w11-text);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 5px 2px;
+  outline: none;
+}
+
+.win11-quick-input::placeholder {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--w11-text-muted);
+}
+
+.win11-quick-preview {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--w11-accent);
+  white-space: nowrap;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win11-quick-preview.err {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.win11-quick-clear {
+  border: none;
+  background: transparent;
+  color: var(--w11-text-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.win11-quick-clear:hover {
+  background: var(--w11-hover-subtle);
+  color: var(--w11-text);
+}
+
+.win11-quick-submit {
+  border: none;
+  background: var(--w11-accent);
+  color: var(--w11-accent-text);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  transition: background 0.1s ease;
+}
+
+.win11-quick-submit:hover {
+  background: var(--w11-accent-hover);
+}
+
+.win11-quick-hint {
+  font-size: 11px;
+  color: var(--w11-text-muted);
+  padding: 0 4px;
 }
 
 .win11-expr {

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Calculator,
   Binary,
-  GraduationCap,
   Sun,
   Moon,
   Grid2x2,
@@ -11,13 +10,12 @@ import {
 } from 'lucide-react';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { SorobanTab } from './components/SorobanTab';
-import { PracticeTab } from './components/PracticeTab';
 import { Win11CalculatorTab } from './components/Win11CalculatorTab';
 import { BitInspectorTab } from './components/BitInspectorTab';
 import { ConverterTab } from './components/ConverterTab';
 import { QrGeneratorTab } from './components/QrGeneratorTab';
 
-type AppTab = 'soroban' | 'practice' | 'calculator' | 'bits' | 'converter' | 'qr';
+type AppTab = 'soroban' | 'calculator' | 'bits' | 'converter' | 'qr';
 
 const AppContent: React.FC = () => {
   const { lang, setLang } = useI18n();
@@ -48,13 +46,8 @@ const AppContent: React.FC = () => {
       icon: <Grid2x2 size={16} />,
     },
     {
-      id: 'practice',
-      label: lang === 'vi' ? 'Bài tập Soroban' : 'Soroban Practice',
-      icon: <GraduationCap size={16} />,
-    },
-    {
       id: 'calculator',
-      label: 'Win11 Calculator',
+      label: 'Calculator',
       icon: <Calculator size={16} />,
     },
     {
@@ -64,7 +57,7 @@ const AppContent: React.FC = () => {
     },
     {
       id: 'converter',
-      label: lang === 'vi' ? 'Converter' : 'Converter',
+      label: 'Converter',
       icon: <ArrowLeftRight size={16} />,
     },
     {
@@ -94,8 +87,8 @@ const AppContent: React.FC = () => {
               <div className="brand-title">GBCalculator</div>
               <div className="brand-sub">
                 {lang === 'vi'
-                  ? 'Soroban 23 Cột · Win11 Calc · Bit Inspector'
-                  : '23-Col Soroban · Win11 Calc · Bit Inspector'}
+                  ? 'Soroban 23 Cột · Calculator · Bit Inspector'
+                  : '23-Col Soroban · Calculator · Bit Inspector'}
               </div>
             </div>
           </div>
@@ -170,7 +163,6 @@ const AppContent: React.FC = () => {
 
       <main className="app-main">
         {activeTab === 'soroban' && <SorobanTab />}
-        {activeTab === 'practice' && <PracticeTab />}
         {activeTab === 'calculator' && <Win11CalculatorTab />}
         {activeTab === 'bits' && <BitInspectorTab />}
         {activeTab === 'converter' && <ConverterTab />}

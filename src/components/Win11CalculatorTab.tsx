@@ -1,14 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Delete,
   History,
   Trash2,
   ChevronDown,
   X,
+  Keyboard,
 } from 'lucide-react';
 import {
   applyBinaryOp,
   cleanNumber,
+  evaluateExpressionString,
   evaluateSciTokens,
   factorial,
   formatCalcDisplay,
@@ -61,11 +63,46 @@ export const Win11CalculatorTab: React.FC = () => {
   const [sciTokens, setSciTokens] = useState<SciToken[]>([]);
   const [openParens, setOpenParens] = useState<number>(0);
 
+  // Quick keyboard expression bar state
+  const [quickExpr, setQuickExpr] = useState<string>('');
+
   // History & Memory
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [memory, setMemory] = useState<MemoryItem[]>([]);
   const [sideTab, setSideTab] = useState<'history' | 'memory'>('history');
   const [mobileSheetOpen, setMobileSheetOpen] = useState<boolean>(false);
+
+  const quickEval = useMemo(() => {
+    if (!quickExpr.trim()) return null;
+    return evaluateExpressionString(quickExpr, angleUnit);
+  }, [quickExpr, angleUnit]);
+
+  const handleQuickExprSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = quickExpr.trim();
+    if (!trimmed) return;
+    const evaluated = evaluateExpressionString(trimmed, angleUnit);
+    if (evaluated.error !== null) {
+      setExprLine(trimmed);
+      setDisplay(
+        ERRORS.has(evaluated.error) ? evaluated.error : 'Invalid input'
+      );
+      setResetOnNextDigit(true);
+      setJustEvaluated(true);
+      return;
+    }
+
+    const prettyExpr = `${trimmed} =`;
+    setExprLine(prettyExpr);
+    setDisplay(String(evaluated.value));
+    pushHistory(prettyExpr, evaluated.value);
+    setStdAcc(null);
+    setStdOp(null);
+    setSciTokens([]);
+    setOpenParens(0);
+    setResetOnNextDigit(true);
+    setJustEvaluated(true);
+  };
 
   const isError = ERRORS.has(display);
   const popoverRef = useRef<HTMLDivElement | null>(null);
@@ -789,6 +826,63 @@ export const Win11CalculatorTab: React.FC = () => {
               {formattedDisplay}
             </div>
           </div>
+
+          {/* Quick Keyboard Formula Input Bar */}
+          <form className="win11-quick-form" onSubmit={handleQuickExprSubmit}>
+            <div className="win11-quick-row">
+              <span className="win11-quick-icon" title={vi ? 'Nhập nhanh biểu thức' : 'Quick formula input'}>
+                <Keyboard size={15} />
+              </span>
+              <input
+                type="text"
+                className="win11-quick-input"
+                value={quickExpr}
+                onChange={(e) => setQuickExpr(e.target.value)}
+                placeholder={
+                  vi
+                    ? 'Gõ biểu thức nhanh: (125 + 75) * 3 / 4, 2^8, sqrt(144)...'
+                    : 'Type formula: (125 + 75) * 3 / 4, 2^8, sqrt(144)...'
+                }
+                aria-label={vi ? 'Ô nhập nhanh biểu thức toán học' : 'Quick math expression input'}
+                data-testid="calc-quick-input"
+                spellCheck={false}
+              />
+              {quickEval && quickEval.value !== null && (
+                <span className="win11-quick-preview" data-testid="calc-quick-preview">
+                  = {formatCalcDisplay(String(quickEval.value), forceFE)}
+                </span>
+              )}
+              {quickEval && quickEval.error !== null && (
+                <span className="win11-quick-preview err" title={quickEval.error}>
+                  !
+                </span>
+              )}
+              {quickExpr && (
+                <button
+                  type="button"
+                  className="win11-quick-clear"
+                  onClick={() => setQuickExpr('')}
+                  title={vi ? 'Xóa biểu thức' : 'Clear expression'}
+                  aria-label={vi ? 'Xóa biểu thức' : 'Clear expression'}
+                >
+                  <X size={14} />
+                </button>
+              )}
+              <button
+                type="submit"
+                className="win11-quick-submit"
+                data-testid="calc-quick-submit"
+                title={vi ? 'Tính kết quả (Enter)' : 'Evaluate (Enter)'}
+              >
+                =
+              </button>
+            </div>
+            <div className="win11-quick-hint">
+              {vi
+                ? 'Hỗ trợ: + - * / ^ ( ) %, sqrt(), sin(), cos(), tan(), log(), ln(), pi, e · Nhấn Enter để tính & lưu lịch sử'
+                : 'Supports: + - * / ^ ( ) %, sqrt(), sin(), cos(), tan(), log(), ln(), pi, e · Press Enter to calculate & save history'}
+            </div>
+          </form>
 
           {/* Scientific Angle & F-E Strip */}
           {mode === 'scientific' && (

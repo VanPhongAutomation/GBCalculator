@@ -247,3 +247,286 @@ export function tokensToExprString(tokens: SciToken[]): string {
     .replace(/\(\s+/g, '(')
     .replace(/\s+\)/g, ')');
 }
+
+// ============================================================
+// SAFE RECURSIVE-DESCENT KEYBOARD EXPRESSION EVALUATOR
+// Supports: + - * / ^ ( ) [ ] unary +/-, postfix %, implicit multiply 2(3+4),
+// constants (pi, e), and functions (sqrt, abs, sin, cos, tan, log, ln, floor, ceil)
+// ============================================================
+
+type ExprToken =
+  | { type: 'num'; value: number }
+  | { type: 'id'; name: string }
+  | { type: 'op'; op: '+' | '-' | '*' | '/' | '^' | '%' }
+  | { type: 'lparen' }
+  | { type: 'rparen' }
+  | { type: 'comma' };
+
+function tokenizeExpression(raw: string): ExprToken[] | null {
+  // Normalize common Unicode math symbols & spaces
+  const s = raw
+    .replace(/,/g, '')
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/[−–—]/g, '-')
+    .replace(/π/g, 'pi')
+    .replace(/\[/g, '(')
+    .replace(/\]/g, ')');
+
+  const tokens: ExprToken[] = [];
+  let i = 0;
+
+  while (i < s.length) {
+    const ch = s[i];
+    if (/\s/.test(ch)) {
+      i++;
+      continue;
+    }
+
+    // Number literal (supports decimals & scientific notation like 1.5e-3)
+    if (/[0-9.]/.test(ch)) {
+      let start = i;
+      let sawDot = false;
+      while (i < s.length && (/[0-9]/.test(s[i]) || (s[i] === '.' && !sawDot))) {
+        if (s[i] === '.') sawDot = true;
+        i++;
+      }
+      if (i < s.length && (s[i] === 'e' || s[i] === 'E')) {
+        const expStart = i;
+        let j = i + 1;
+        if (j < s.length && (s[j] === '+' || s[j] === '-')) j++;
+        let hasDigits = false;
+        while (j < s.length && /[0-9]/.test(s[j])) {
+          hasDigits = true;
+          j++;
+        }
+        if (hasDigits) i = j;
+        else i = expStart;
+      }
+      const numStr = s.slice(start, i);
+      const val = Number(numStr);
+      if (numStr === '.' || Number.isNaN(val)) return null;
+      tokens.push({ type: 'num', value: val });
+      continue;
+    }
+
+    // Identifier (function name or constant)
+    if (/[a-zA-Z]/.test(ch)) {
+      const start = i;
+      while (i < s.length && /[a-zA-Z0-9_]/.test(s[i])) i++;
+      const name = s.slice(start, i).toLowerCase();
+      if (name === 'mod') {
+        tokens.push({ type: 'op', op: '%' });
+      } else {
+        tokens.push({ type: 'id', name });
+      }
+      continue;
+    }
+
+    if (ch === '+' || ch === '-' || ch === '*' || ch === '/' || ch === '^' || ch === '%') {
+      tokens.push({ type: 'op', op: ch });
+      i++;
+      continue;
+    }
+
+    if (ch === '(') {
+      tokens.push({ type: 'lparen' });
+      i++;
+      continue;
+    }
+
+    if (ch === ')') {
+      tokens.push({ type: 'rparen' });
+      i++;
+      continue;
+    }
+
+    return null; // Unknown character
+  }
+
+  // Insert implicit multiplication: e.g. 2(3+4), (2+3)(4+5), 2pi, )2
+  const expanded: ExprToken[] = [];
+  for (let k = 0; k < tokens.length; k++) {
+    const cur = tokens[k];
+    const prev = expanded[expanded.length - 1];
+    if (prev) {
+      const prevEndsAtom =
+        prev.type === 'num' ||
+        prev.type === 'rparen' ||
+        (prev.type === 'id' && (prev.name === 'pi' || prev.name === 'e'));
+      const curStartsAtom = cur.type === 'lparen' || cur.type === 'id' || cur.type === 'num';
+      if (prevEndsAtom && curStartsAtom) {
+        expanded.push({ type: 'op', op: '*' });
+      }
+    }
+    expanded.push(cur);
+  }
+
+  return expanded;
+}
+
+export function evaluateExpressionString(
+  raw: string,
+  angleUnit: AngleUnit = 'DEG'
+): { value: number; error: null } | { value: null; error: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) return { value: null, error: 'Empty' };
+
+  const tokens = tokenizeExpression(trimmed);
+  if (!tokens || tokens.length === 0) {
+    return { value: null, error: 'Invalid syntax' };
+  }
+
+  let pos = 0;
+  const peek = () => tokens[pos];
+  const consume = () => tokens[pos++];
+
+  const parseAddSub = (): number | string => {
+    let left = parseMulDiv();
+    if (typeof left === 'string') return left;
+    while (peek()?.type === 'op' && (peek() as { op: string }).op.match(/^[+-]$/)) {
+      const op = (consume() as { type: 'op'; op: '+' | '-' }).op;
+      const right = parseMulDiv();
+      if (typeof right === 'string') return right;
+      left = op === '+' ? left + right : left - right;
+    }
+    return left;
+  };
+
+  const parseMulDiv = (): number | string => {
+    let left = parseUnary();
+    if (typeof left === 'string') return left;
+    while (peek()?.type === 'op' && (peek() as { op: string }).op.match(/^[*\/%]$/)) {
+      const op = (consume() as { type: 'op'; op: '*' | '/' | '%' }).op;
+      // Handle trailing postfix '%' like "50%" when not followed by a primary operand
+      if (op === '%') {
+        const next = peek();
+        const isBinaryMod =
+          next &&
+          (next.type === 'num' ||
+            next.type === 'id' ||
+            next.type === 'lparen' ||
+            (next.type === 'op' && (next.op === '+' || next.op === '-')));
+        if (!isBinaryMod) {
+          left = left / 100;
+          continue;
+        }
+      }
+      const right = parseUnary();
+      if (typeof right === 'string') return right;
+      if (op === '*') left = left * right;
+      else if (op === '/') {
+        if (right === 0) return left === 0 ? 'Result is undefined' : 'Cannot divide by zero';
+        left = left / right;
+      } else {
+        if (right === 0) return 'Result is undefined';
+        left = left % right;
+      }
+    }
+    return left;
+  };
+
+  const parseUnary = (): number | string => {
+    const tok = peek();
+    if (tok?.type === 'op' && (tok.op === '+' || tok.op === '-')) {
+      consume();
+      const val = parseUnary();
+      if (typeof val === 'string') return val;
+      return tok.op === '-' ? -val : val;
+    }
+    return parsePower();
+  };
+
+  const parsePower = (): number | string => {
+    const base = parsePrimary();
+    if (typeof base === 'string') return base;
+    if (peek()?.type === 'op' && (peek() as { op: string }).op === '^') {
+      consume();
+      const exp = parseUnary(); // right-associative: 2^3^2 = 512, 2^-3 = 0.125
+      if (typeof exp === 'string') return exp;
+      const r = Math.pow(base, exp);
+      if (Number.isNaN(r)) return 'Invalid input';
+      if (!Number.isFinite(r)) return 'Overflow';
+      return r;
+    }
+    return base;
+  };
+
+  const parsePrimary = (): number | string => {
+    const tok = peek();
+    if (!tok) return 'Invalid syntax';
+
+    if (tok.type === 'num') {
+      consume();
+      return tok.value;
+    }
+
+    if (tok.type === 'lparen') {
+      consume();
+      const inner = parseAddSub();
+      if (typeof inner === 'string') return inner;
+      if (peek()?.type !== 'rparen') return 'Missing )';
+      consume();
+      return inner;
+    }
+
+    if (tok.type === 'id') {
+      consume();
+      if (tok.name === 'pi') return Math.PI;
+      if (tok.name === 'e') return Math.E;
+
+      // Function call: fn(expr)
+      if (peek()?.type !== 'lparen') return `Unknown token: ${tok.name}`;
+      consume();
+      const arg = parseAddSub();
+      if (typeof arg === 'string') return arg;
+      if (peek()?.type !== 'rparen') return 'Missing )';
+      consume();
+
+      switch (tok.name) {
+        case 'sqrt':
+          return arg < 0 ? 'Invalid input' : Math.sqrt(arg);
+        case 'cbrt':
+          return Math.cbrt(arg);
+        case 'abs':
+          return Math.abs(arg);
+        case 'floor':
+          return Math.floor(arg);
+        case 'ceil':
+          return Math.ceil(arg);
+        case 'round':
+          return Math.round(arg);
+        case 'log':
+        case 'log10':
+          return arg <= 0 ? 'Invalid input' : Math.log10(arg);
+        case 'ln':
+          return arg <= 0 ? 'Invalid input' : Math.log(arg);
+        case 'exp':
+          return Math.exp(arg);
+        case 'sin': {
+          const v = Math.sin(toRadians(arg, angleUnit));
+          return Math.abs(v) < 1e-15 ? 0 : v;
+        }
+        case 'cos': {
+          const v = Math.cos(toRadians(arg, angleUnit));
+          return Math.abs(v) < 1e-15 ? 0 : v;
+        }
+        case 'tan': {
+          const r = toRadians(arg, angleUnit);
+          if (Math.abs(Math.cos(r)) < 1e-15) return 'Invalid input';
+          return Math.tan(r);
+        }
+        default:
+          return `Unknown function: ${tok.name}`;
+      }
+    }
+
+    return 'Invalid syntax';
+  };
+
+  const res = parseAddSub();
+  if (typeof res === 'string') return { value: null, error: res };
+  if (pos !== tokens.length) return { value: null, error: 'Invalid syntax' };
+  if (!Number.isFinite(res)) return { value: null, error: 'Overflow' };
+  return { value: cleanNumber(res), error: null };
+}

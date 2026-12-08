@@ -13,6 +13,8 @@ import {
   Smartphone,
   Hash,
   ArrowRightToLine,
+  Grid2x2,
+  GraduationCap,
 } from 'lucide-react';
 import {
   DEFAULT_UNIT_INDEX,
@@ -26,10 +28,13 @@ import {
 import { playResetSweep } from '../utils/sound';
 import { useI18n } from '../i18n/I18nContext';
 import { SorobanBoard, type WoodTheme } from './SorobanBoard';
+import { PracticeTab } from './PracticeTab';
 
 export const SorobanTab: React.FC = () => {
   const { lang } = useI18n();
   const vi = lang === 'vi';
+
+  const [subView, setSubView] = useState<'board' | 'practice'>('board');
 
   const [columns, setColumns] = useState<SorobanColumnState[]>(() => createEmptySoroban());
   const [history, setHistory] = useState<SorobanColumnState[][]>([]);
@@ -238,7 +243,67 @@ export const SorobanTab: React.FC = () => {
 
   return (
     <div className="soroban-tab">
-      {!dismissRotateTip && (
+      {/* Sub-view Switcher: Free 23-Column Soroban vs Soroban Practice & Guide */}
+      <div
+        className="card"
+        style={{
+          padding: '8px 12px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+          flexWrap: 'wrap',
+        }}
+      >
+        <div
+          className="pill-group"
+          role="tablist"
+          aria-label={vi ? 'Chế độ Bàn tính Soroban' : 'Soroban mode'}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subView === 'board'}
+            className={`pill-btn${subView === 'board' ? ' active' : ''}`}
+            onClick={() => setSubView('board')}
+            data-testid="soroban-sub-board"
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Grid2x2 size={14} />
+              <span>{vi ? 'Bàn tính 23 cột' : '23-Column Abacus'}</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={subView === 'practice'}
+            className={`pill-btn${subView === 'practice' ? ' active' : ''}`}
+            onClick={() => setSubView('practice')}
+            data-testid="soroban-sub-practice"
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <GraduationCap size={14} />
+              <span>{vi ? 'Bài tập & Hướng dẫn Soroban' : 'Soroban Practice & Guide'}</span>
+            </span>
+          </button>
+        </div>
+
+        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+          {subView === 'board'
+            ? vi
+              ? 'Bàn tính tự do tiêu chuẩn Nhật Bản 23 cột'
+              : 'Free 23-column Japanese Soroban workspace'
+            : vi
+              ? 'Hướng dẫn từng bước & bài tập Cộng · Trừ · Nhân · Chia (6 cấp độ)'
+              : 'Step-by-step guide & Addition · Subtraction · Multiplication · Division drills'}
+        </span>
+      </div>
+
+      {subView === 'practice' ? (
+        <PracticeTab />
+      ) : (
+        <>
+          {!dismissRotateTip && (
         <div className="soroban-hint-banner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Smartphone size={18} style={{ flexShrink: 0, transform: 'rotate(90deg)' }} />
@@ -433,25 +498,27 @@ export const SorobanTab: React.FC = () => {
               : 'Click or swipe up/down on any bead — beads between your finger and the beam slide smoothly together just like a real physical Soroban.'}
           </div>
         </div>
-        <div className="card soroban-tip-card">
-          <div className="soroban-tip-title">
-            {vi ? 'Chọn vị trí dấu thập phân linh hoạt' : 'Flexible Decimal / Unit Column'}
+            <div className="card soroban-tip-card">
+              <div className="soroban-tip-title">
+                {vi ? 'Chọn vị trí dấu thập phân linh hoạt' : 'Flexible Decimal / Unit Column'}
+              </div>
+              <div className="soroban-tip-desc">
+                {vi ? (
+                  <>
+                    Nhấn trực tiếp vào bất kỳ chấm nào trên thanh ngang (xà tính) để đổi{' '}
+                    <strong>Cột hàng đơn vị (ĐV)</strong> khi tính số nguyên lớn hoặc số thập phân.
+                  </>
+                ) : (
+                  <>
+                    Click directly on any position along the reckoning beam to move the{' '}
+                    <strong>Unit Column (U)</strong> for large integers or decimal calculations.
+                  </>
+                )}
+              </div>
+            </div>
           </div>
-          <div className="soroban-tip-desc">
-            {vi ? (
-              <>
-                Nhấn trực tiếp vào bất kỳ chấm nào trên thanh ngang (xà tính) để đổi{' '}
-                <strong>Cột hàng đơn vị (ĐV)</strong> khi tính số nguyên lớn hoặc số thập phân.
-              </>
-            ) : (
-              <>
-                Click directly on any position along the reckoning beam to move the{' '}
-                <strong>Unit Column (U)</strong> for large integers or decimal calculations.
-              </>
-            )}
-          </div>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 };
