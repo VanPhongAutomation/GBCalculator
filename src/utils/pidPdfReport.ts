@@ -331,10 +331,13 @@ function drawDualTrendCharts(
     vi: boolean;
   }
 ): number {
-  const { unit, pvMin, showPidTerms, titleTop, titleBottom, vi } = opts;
+  const { unit, showPidTerms, titleTop, titleBottom, vi } = opts;
 
+  let pvMin = opts.pvMin;
   let pvMax = opts.pvMax;
   for (const pt of points) {
+    if (pt.pv < pvMin) pvMin = pt.pv - Math.abs(pt.pv) * 0.05;
+    if (pt.sp < pvMin) pvMin = pt.sp - Math.abs(pt.sp) * 0.05;
     if (pt.pv > pvMax) pvMax = pt.pv * 1.05;
     if (pt.sp > pvMax) pvMax = pt.sp * 1.05;
   }
@@ -402,7 +405,18 @@ function drawDualTrendCharts(
       ctx.setLineDash([]);
 
       ctx.fillStyle = COLORS.muted;
-      ctx.fillText(`${formatPidNum(val, yMax <= 15 ? 1 : 0)}${ySuffix}`, plotX - 12, gy);
+      ctx.fillText(`${formatPidNum(val, yMax <= 15 && yMin >= 0 ? 1 : 0)}${ySuffix}`, plotX - 12, gy);
+    }
+
+    // Zero line when range spans negative to positive (e.g. sub-zero temperature)
+    if (yMin < 0 && yMax > 0) {
+      const zeroY = plotY + plotH * (1 - (0 - yMin) / spanY);
+      ctx.strokeStyle = COLORS.slate;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(plotX, zeroY);
+      ctx.lineTo(plotX + plotW, zeroY);
+      ctx.stroke();
     }
 
     // X Grid + time labels

@@ -39,11 +39,11 @@ export const PROCESS_PRESETS: ProcessPreset[] = [
     id: 'temperature',
     nameVi: 'Nhiệt độ (Temperature)',
     nameEn: 'Temperature',
-    descVi: 'Lò sấy, gia nhiệt, khuôn ép — quán tính lớn, trễ chết dài',
-    descEn: 'Oven, heater, extruder — slow lag & long dead time',
+    descVi: 'Lò sấy, gia nhiệt, kho lạnh, chiller — hỗ trợ dải âm (−100 đến +300 °C)',
+    descEn: 'Oven, heater, cold storage, chiller — supports negative range (−100 to +300 °C)',
     unit: '°C',
-    pvMin: 0,
-    pvMax: 200,
+    pvMin: -100,
+    pvMax: 300,
     ambientPv: 25,
     defaultSp: 120,
     gainK: 1.8,
@@ -54,8 +54,8 @@ export const PROCESS_PRESETS: ProcessPreset[] = [
     recommendedType: 'PID',
     recommendedRule: 'imc',
     recommendedLambdaFactor: 1.0,
-    plcNoteVi: 'Khuyên dùng PID + luật IMC/Lambda, chu kỳ ngắt OB35 = 500ms–1000ms.',
-    plcNoteEn: 'Use PID + IMC/Lambda, cyclic interrupt Ts = 500–1000ms.',
+    plcNoteVi: 'Gia nhiệt chọn Nghịch (Reverse), Kho lạnh/Chiller âm chọn Thuận (Direct). Ts = 500–1000ms.',
+    plcNoteEn: 'Use Reverse for heating, Direct for sub-zero cooling/chiller. Ts = 500–1000ms.',
   },
   {
     id: 'pressure',
@@ -535,8 +535,11 @@ export function simulateClosedLoopStep(params: {
     const delayedOp = delaySteps === 0 ? effectiveOp : delayBuf[readIdx];
     delayHead = readIdx;
 
-    // FOPDT plant update: T * d(pv - ambient)/dt + (pv - ambient) = K * delayedOp
-    const pvTargetSteady = ambientPv + gainK * delayedOp;
+    // FOPDT plant update:
+    // Reverse acting (heating/filling): +OP raises PV above ambientPv
+    // Direct acting (cooling/chiller):  +OP lowers PV below ambientPv (supports negative setpoints!)
+    const plantSign = direction === 'reverse' ? 1 : -1;
+    const pvTargetSteady = ambientPv + plantSign * gainK * delayedOp;
     const alphaPlant = effDt / (timeConstT + effDt);
     pv = pv + alphaPlant * (pvTargetSteady - pv);
 
