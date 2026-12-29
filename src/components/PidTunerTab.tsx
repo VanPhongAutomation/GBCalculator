@@ -15,6 +15,7 @@ import {
   Zap,
   AlertTriangle,
   Sparkles,
+  FileDown,
 } from 'lucide-react';
 import {
   PROCESS_PRESETS,
@@ -34,8 +35,28 @@ import {
   type SimPoint,
   type UltimateRule,
 } from '../utils/pidTuner';
+import { generatePidReportPdfBlob } from '../utils/pidPdfReport';
 import { useI18n } from '../i18n/I18nContext';
 import './PidTunerTab.css';
+
+function downloadPdfBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+const DEFAULT_TAGS: Record<ProcessPreset['id'], string> = {
+  temperature: 'TIC-101',
+  pressure: 'PIC-101',
+  flowrate: 'FIC-101',
+  level: 'LIC-101',
+  speed: 'SIC-101',
+};
 
 function parseNum(text: string): number {
   const clean = text.replace(/,/g, '').trim();
@@ -94,6 +115,9 @@ export const PidTunerTab: React.FC = () => {
   const [simMode, setSimMode] = useState<'step' | 'live'>('live');
   const [showPidTerms, setShowPidTerms] = useState<boolean>(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [loopTag, setLoopTag] = useState<string>(DEFAULT_TAGS[defaultPreset.id]);
+  const [pdfExporting, setPdfExporting] = useState<boolean>(false);
+  const [pdfExported, setPdfExported] = useState<boolean>(false);
 
   // Closed-loop Step Response settings
   const [stepSp, setStepSp] = useState<number>(defaultPreset.defaultSp);
@@ -244,6 +268,7 @@ export const PidTunerTab: React.FC = () => {
 
   const handleSelectPreset = (preset: ProcessPreset) => {
     setPresetId(preset.id);
+    setLoopTag(DEFAULT_TAGS[preset.id]);
     setIdMethod('fopdt');
     setGainKInput(String(preset.gainK));
     setDeadLInput(String(preset.deadTimeL));
@@ -401,6 +426,55 @@ export const PidTunerTab: React.FC = () => {
     }
   };
 
+  const handleExportPdf = async () => {
+    if (pdfExporting) return;
+    setPdfExporting(true);
+    try {
+      const safeK = Number.isFinite(gainK) && gainK > 0 ? gainK : activePreset.gainK;
+      const safeL = Number.isFinite(deadL) && deadL > 0 ? deadL : activePreset.deadTimeL;
+      const safeT = Number.isFinite(timeT) && timeT > 0 ? timeT : activePreset.timeConstT;
+      const safeTs = Number.isFinite(sampleTs) && sampleTs > 0 ? sampleTs : activePreset.sampleTimeS;
+
+      const blob = await generatePidReportPdfBlob({
+        lang,
+        loopTag,
+        generatedAt: new Date(),
+        preset: activePreset,
+        idMethod,
+        ctrlType,
+        direction,
+        fopdtRule,
+        ultRule,
+        lambdaFactor,
+        gainK: safeK,
+        deadTimeL: safeL,
+        timeConstT: safeT,
+        sampleTimeS: safeTs,
+        ku: Number.isFinite(ku) ? ku : 0,
+        tu: Number.isFinite(tu) ? tu : 0,
+        activePid,
+        stepSp,
+        disturbancePct,
+        noisePct,
+        stepSim,
+        liveSeries,
+        manualFeedback,
+        liveSp,
+        liveManualPv,
+        showPidTerms,
+        stCode,
+      });
+
+      const cleanTag = (loopTag.trim() || activePreset.id).replace(/[^a-zA-Z0-9_-]+/g, '-');
+      const dateTag = new Date().toISOString().slice(0, 10);
+      downloadPdfBlob(blob, `PID-Report-${cleanTag}-${dateTag}.pdf`);
+      setPdfExported(true);
+      setTimeout(() => setPdfExported(false), 1800);
+    } finally {
+      setPdfExporting(false);
+    }
+  };
+
   const triggerLiveDisturbance = (deltaOp: number) => {
     setManualFeedback(false);
     setLivePulseDist(deltaOp);
@@ -486,10 +560,53 @@ export const PidTunerTab: React.FC = () => {
                 : 'Select an industrial process template (Temperature, Pressure, Flowrate, Level, Speed)'}
             </span>
           </div>
-          <span className="converter-formula-pill">
-            {vi ? activePreset.plcNoteVi : activePreset.plcNoteEn}
-          </span>
+          <div className="pid-export-bar">
+            <div className="pid-tag-wrap">
+              <label htmlFor="pid-loop-tag">{vi ? 'Mã vòng:' : 'Loop Tag:'}</label>
+              <input
+                id="pid-loop-tag"
+                type="text"
+                className="pid-tag-input mono"
+                value={loopTag}
+                onChange={(e) => setLoopTag(e.target.value)}
+                placeholder="TIC-101"
+                maxLength={24}
+              />
+            </div>
+
+            <button
+              type="button"
+              className="primary-btn"
+              onClick={handleExportPdf}
+              disabled={pdfExporting || !activePid.valid}
+              data-testid="pid-export-pdf-btn"
+              title={
+                vi
+                  ? 'Xuất báo cáo PDF 2 trang A4 gồm toàn bộ thông số PID, biểu đồ đáp ứng & code PLC ST'
+                  : 'Export 2-page A4 PDF report with all PID parameters, response charts & PLC ST code'
+              }
+            >
+              {pdfExported ? <Check size={15} /> : <FileDown size={15} />}
+              <span>
+                {pdfExporting
+                  ? vi
+                    ? 'Đang tạo PDF...'
+                    : 'Generating PDF...'
+                  : pdfExported
+                    ? vi
+                      ? 'Đã xuất PDF!'
+                      : 'PDF Saved!'
+                    : vi
+                      ? 'Xuất báo cáo PDF'
+                      : 'Export PDF Report'}
+              </span>
+            </button>
+          </div>
         </div>
+
+        <span className="converter-formula-pill">
+          {vi ? activePreset.plcNoteVi : activePreset.plcNoteEn}
+        </span>
 
         <div className="pid-preset-grid">
           {PROCESS_PRESETS.map((preset) => (

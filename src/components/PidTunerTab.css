@@ -36,6 +36,42 @@
   color: var(--text-muted);
 }
 
+.pid-export-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pid-tag-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.pid-tag-input {
+  width: 96px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  outline: none;
+}
+
+.pid-tag-input:focus {
+  border-color: var(--accent);
+}
+
 .pid-preset-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
